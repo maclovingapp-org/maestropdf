@@ -1,0 +1,3 @@
+// The version shown to people. Changed only when releasing.
+MARKETING_VERSION = 2.0.0
+CURRENT_PROJECT_VERSION = 5

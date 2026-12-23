@@ -1,0 +1,19 @@
+[package]
+name = "showcase-pdf"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license.workspace = true
+description = "Builds Fixtures/showcase.pdf, the Maestro PDF showcase document (ported from PdfCraft's `cargo xtask demo-pdf`)."
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1"
+lopdf = "0.45"
+png = "0.18"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.11"
+toml = "1"
+chrono = { workspace = true }

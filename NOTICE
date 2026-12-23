@@ -1,0 +1,66 @@
+Maestro PDF
+
+Maestro PDF is a fork of PdfCraft (https://github.com/storytold/pdfcraft).
+Copyright (c) 2026 ArtCraft Team and the PdfCraft contributors.
+Modifications © 2026 Macloving, a Space Cherries LLC product.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE).
+
+Maestro PDF is not affiliated with or endorsed by the ArtCraft Team. The ArtCraft name, wordmark and
+logos are trademarks of the ArtCraft Team; this repository does not include them.
+
+Third-party material
+
+This repository bundles third-party material under its own licences, listed below. The per-file list
+(author, source, licence) is in ATTRIBUTION.md, with SHA-256 checksums in ATTRIBUTION.toml.
+
+- Lucide icons (assets/icons/*.svg) — ISC and MIT licences (Feather-derived icons). See
+  assets/icons/LICENSE-lucide.txt. The custom symbols in MaestroPDF/Resources/Assets.xcassets/Icons
+  are built from them by Scripts/generate-symbols.swift.
+- Plus Jakarta Sans typeface (MaestroPDF/Resources/Fonts/*.ttf), the Mac app's interface font — SIL
+  Open Font License 1.1. See MaestroPDF/Resources/Acknowledgements/OFL-PlusJakartaSans.txt.
+- Inter typeface (assets/fonts/Inter-*.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-Inter.txt.
+- JetBrains Mono typeface (assets/fonts/JetBrainsMono-*.ttf) — SIL Open Font License 1.1. See
+  assets/fonts/OFL-JetBrainsMono.txt.
+- Dancing Script typeface (assets/fonts/DancingScript.ttf), Copyright 2016 The Dancing Script Project
+  Authors — SIL Open Font License 1.1 (Reserved Font Name "Dancing Script"). See
+  assets/fonts/OFL-DancingScript.txt.
+- hayro (rendering) — Apache-2.0 OR MIT. Its `embed-fonts` feature bundles the Foxit standard-14 Type 1
+  fonts under BSD-3-Clause ("Copyright 2014 PDFium Authors"), and hayro-cmap bundles Adobe CMap
+  resources under BSD-3-Clause.
+- lopdf (document inspection) — MIT.
+- zopfli (the optimizer's Maximum Flate, via crates.io) — Apache-2.0, Copyright 2011 Google Inc. and
+  the zopfli-rs contributors.
+- prc-rs code tables (crates/prc/src/acof/table.rs) — MIT, Copyright (c) 2025, 2026 Kristof Ralovich.
+  See licenses/prc-rs-LICENSE.txt.
+- UniFFI 0.32.2 (the Swift bridge's generated bindings and runtime) — MPL-2.0, Copyright Mozilla
+  Foundation and the UniFFI contributors. Source: https://github.com/mozilla/uniffi-rs. Its files are
+  used unmodified.
+- Colour profile in hayro-interpret — CGATS001Compat-v2-micro.icc (CC0-1.0, Clinton Ingram).
+- MaclovingKit 1.0.0, MIT, https://github.com/maclovingapp-org/macloving-kit
+- Sparkle, MIT, https://github.com/sparkle-project/Sparkle (through MaclovingKit)
+- Optional build input: fonts from craft-fonts (https://github.com/storytold/craft-fonts), read from
+  CRAFT_FONTS_DIR when a build sets it. They are not part of this repository; each font is under the
+  SIL Open Font License 1.1 and listed in
+  https://github.com/storytold/craft-fonts/blob/main/ATTRIBUTION.md.
+
+Required notices:
+
+  Foxit standard-14 substitute fonts (vendor/hayro-interpret/assets/*.pfb):
+    Copyright 2014 PDFium Authors. All rights reserved. Original code copyright 2014 Foxit Software Inc.
+    Redistributed under the BSD-3-Clause licence in vendor/hayro-interpret/assets/LICENSE_FOXIT.
+
+  CMap resources (bundled by hayro-cmap; character-mapping data, not visual assets):
+    Copyright 1990-2023 Adobe. All rights reserved. Redistributed under the BSD-3-Clause licence
+    (licenses/CMap-LICENSE.txt). Neither the name of Adobe nor the names of its contributors are used
+    to endorse or promote this product.
+
+Showcase PDF (Fixtures/showcase.pdf, built by Tools/showcase-pdf from Fixtures/showcase-source/): it
+embeds subsets of fonts downloaded from google/fonts at a pinned commit, verified by SHA-256, all under
+the SIL Open Font License 1.1. See the "Downloaded at build time" table in ATTRIBUTION.md.
+
+Vendored (vendor/, patched; see vendor/README.md). Each directory keeps its upstream licence files:
+- hayro 0.7.1, hayro-interpret 0.7.0, hayro-syntax 0.7.2, hayro-cmap 0.1.0, hayro-postscript 0.1.0,
+  hayro-jbig2 0.3.0 — Apache-2.0 OR MIT, Copyright the hayro authors.
+- lopdf 0.45.0 — MIT, Copyright the lopdf authors.
+- vello_common 0.0.8, vello_cpu 0.0.8 — Apache-2.0 OR MIT, Copyright the Vello authors.

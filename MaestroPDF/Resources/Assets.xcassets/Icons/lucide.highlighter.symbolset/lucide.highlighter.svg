@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+ <style>.monochrome-0 {fill:#000000}
+.multicolor-0\:tintColor {fill:#007AFF}
+.hierarchical-0\:primary {fill:#212121}</style>
+ <g id="Notes">
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.4.0</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" x1="263" x2="3036" y1="696.0" y2="696.0" style="fill:none;stroke:#27AAE1;stroke-width:0.5;"/>
+  <line id="Capline-S" x1="263" x2="3036" y1="625.5409999999999" y2="625.5409999999999" style="fill:none;stroke:#27AAE1;stroke-width:0.5;"/>
+  <line id="left-margin-Regular-S" x1="500.0" x2="500.0" y1="601.0" y2="720.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Regular-S" x1="590.0" x2="590.0" y1="601.0" y2="720.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Medium-S" x1="900.0" x2="900.0" y1="601.0" y2="720.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Medium-S" x1="990.0" x2="990.0" y1="601.0" y2="720.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Semibold-S" x1="1300.0" x2="1300.0" y1="601.0" y2="720.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Semibold-S" x1="1390.0" x2="1390.0" y1="601.0" y2="720.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Bold-S" x1="1700.0" x2="1700.0" y1="601.0" y2="720.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Bold-S" x1="1790.0" x2="1790.0" y1="601.0" y2="720.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="Baseline-M" x1="263" x2="3036" y1="1126.0" y2="1126.0" style="fill:none;stroke:#27AAE1;stroke-width:0.5;"/>
+  <line id="Capline-M" x1="263" x2="3036" y1="1055.541" y2="1055.541" style="fill:none;stroke:#27AAE1;stroke-width:0.5;"/>
+  <line id="left-margin-Regular-M" x1="500.0" x2="500.0" y1="1031.0" y2="1150.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Regular-M" x1="614.0" x2="614.0" y1="1031.0" y2="1150.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Medium-M" x1="900.0" x2="900.0" y1="1031.0" y2="1150.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Medium-M" x1="1014.0" x2="1014.0" y1="1031.0" y2="1150.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Semibold-M" x1="1300.0" x2="1300.0" y1="1031.0" y2="1150.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Semibold-M" x1="1414.0" x2="1414.0" y1="1031.0" y2="1150.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Bold-M" x1="1700.0" x2="1700.0" y1="1031.0" y2="1150.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Bold-M" x1="1814.0" x2="1814.0" y1="1031.0" y2="1150.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="Baseline-L" x1="263" x2="3036" y1="1556.0" y2="1556.0" style="fill:none;stroke:#27AAE1;stroke-width:0.5;"/>
+  <line id="Capline-L" x1="263" x2="3036" y1="1485.541" y2="1485.541" style="fill:none;stroke:#27AAE1;stroke-width:0.5;"/>
+  <line id="left-margin-Regular-L" x1="500.0" x2="500.0" y1="1461.0" y2="1580.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Regular-L" x1="646.4" x2="646.4" y1="1461.0" y2="1580.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Medium-L" x1="900.0" x2="900.0" y1="1461.0" y2="1580.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Medium-L" x1="1046.4" x2="1046.4" y1="1461.0" y2="1580.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Semibold-L" x1="1300.0" x2="1300.0" y1="1461.0" y2="1580.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Semibold-L" x1="1446.4" x2="1446.4" y1="1461.0" y2="1580.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="left-margin-Bold-L" x1="1700.0" x2="1700.0" y1="1461.0" y2="1580.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+  <line id="right-margin-Bold-L" x1="1846.4" x2="1846.4" y1="1461.0" y2="1580.0" style="fill:none;stroke:#00AEEF;stroke-width:0.5;"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-S" transform="matrix(1 0 0 1 500.0 615.7705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M54.82 12.68C56.1 13.96 56.1 16.04 54.82 17.32L37.59 34.55C35.99 36.19 35.99 38.81 37.57 40.43L57.05 59.91C58.69 61.51 61.31 61.51 62.93 59.93L80.18 42.68C81.46 41.4 83.54 41.4 84.82 42.68C86.1 43.96 86.1 46.04 84.82 47.32L67.55 64.59C64.76 67.33 60.86 68.24 57.32 67.32L47.32 77.32C46.7 77.94 45.87 78.28 45 78.28L11.25 78.28C9.44 78.28 7.97 76.81 7.97 75L7.97 63.75C7.97 62.88 8.31 62.05 8.93 61.43L30.18 40.18C29.26 36.65 30.18 32.74 32.93 29.93L50.18 12.68C51.46 11.4 53.54 11.4 54.82 12.68ZM14.53 65.11L14.53 71.72L43.64 71.72L51.61 63.75L33.75 45.89Z"/>
+  </g>
+  <g id="Medium-S" transform="matrix(1 0 0 1 900.0 615.7705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M55.15 12.35C56.62 13.81 56.62 16.19 55.15 17.65L37.93 34.88C36.5 36.33 36.5 38.67 37.9 40.1L57.37 59.57C58.83 61 61.17 61 62.6 59.6L79.85 42.35C81.31 40.88 83.69 40.88 85.15 42.35C86.62 43.81 86.62 46.19 85.15 47.65L67.87 64.93C65.03 67.71 61.09 68.69 57.47 67.84L47.65 77.65C46.95 78.35 45.99 78.75 45 78.75L11.25 78.75C9.18 78.75 7.5 77.07 7.5 75L7.5 63.75C7.5 62.76 7.9 61.8 8.6 61.1L29.66 40.04C28.81 36.42 29.79 32.46 32.6 29.6L49.85 12.35C51.31 10.88 53.69 10.88 55.15 12.35ZM15 65.3L15 71.25L43.45 71.25L50.95 63.75L33.75 46.55Z"/>
+  </g>
+  <g id="Semibold-S" transform="matrix(1 0 0 1 1300.0 615.7705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M55.55 11.95C57.23 13.63 57.23 16.37 55.55 18.05L38.33 35.27C37.11 36.51 37.11 38.49 38.3 39.7L57.77 59.17C59.01 60.39 60.99 60.39 62.2 59.2L79.45 41.95C81.13 40.27 83.87 40.27 85.55 41.95C87.23 43.63 87.23 46.37 85.55 48.05L68.27 65.33C65.37 68.18 61.36 69.22 57.64 68.46L48.05 78.05C47.24 78.86 46.14 79.31 45 79.31L11.25 79.31C8.87 79.31 6.94 77.38 6.94 75L6.94 63.75C6.94 62.61 7.39 61.51 8.2 60.7L29.04 39.86C28.28 36.14 29.33 32.13 32.2 29.2L49.45 11.95C51.13 10.27 53.87 10.27 55.55 11.95ZM15.56 65.54L15.56 70.69L43.21 70.69L50.15 63.75L33.75 47.35Z"/>
+  </g>
+  <g id="Bold-S" transform="matrix(1 0 0 1 1700.0 615.7705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M55.95 11.55C57.85 13.46 57.85 16.54 55.95 18.45L38.73 35.66C37.73 36.68 37.73 38.32 38.7 39.3L58.16 58.77C59.18 59.77 60.82 59.77 61.8 58.8L79.05 41.55C80.96 39.65 84.04 39.65 85.95 41.55C87.85 43.46 87.85 46.54 85.95 48.45L68.66 65.73C65.7 68.64 61.64 69.75 57.83 69.06L48.45 78.45C47.53 79.36 46.29 79.88 45 79.88L11.25 79.88C8.56 79.88 6.38 77.69 6.38 75L6.38 63.75C6.38 62.46 6.89 61.22 7.8 60.3L28.43 39.67C27.75 35.86 28.87 31.79 31.8 28.8L49.05 11.55C50.96 9.65 54.04 9.65 55.95 11.55ZM16.13 65.77L16.13 70.12L42.98 70.12L49.36 63.75L33.75 48.14Z"/>
+  </g>
+  <g id="Regular-M" transform="matrix(1 0 0 1 500.0 1033.7705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M69.44 16.06C71.06 17.68 71.06 20.32 69.44 21.94L47.62 43.76C45.58 45.84 45.58 49.16 47.59 51.21L72.26 75.88C74.34 77.92 77.66 77.92 79.71 75.91L101.56 54.06C103.18 52.44 105.82 52.44 107.44 54.06C109.06 55.68 109.06 58.32 107.44 59.94L85.56 81.82C82.03 85.28 77.09 86.44 72.6 85.27L59.94 97.94C59.16 98.72 58.1 99.16 57 99.16L14.25 99.16C11.95 99.16 10.09 97.3 10.09 95L10.09 80.75C10.09 79.65 10.53 78.59 11.31 77.81L38.22 50.9C37.06 46.42 38.23 41.47 41.71 37.91L63.56 16.06C65.18 14.44 67.82 14.44 69.44 16.06ZM18.41 82.47L18.41 90.84L55.28 90.84L65.37 80.75L42.75 58.13Z"/>
+  </g>
+  <g id="Medium-M" transform="matrix(1 0 0 1 900.0 1033.7705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M69.86 15.64C71.71 17.5 71.71 20.5 69.86 22.36L48.04 44.18C46.23 46.02 46.23 48.98 48.01 50.79L72.68 75.46C74.52 77.27 77.48 77.27 79.29 75.49L101.14 53.64C103 51.79 106 51.79 107.86 53.64C109.71 55.5 109.71 58.5 107.86 60.36L85.98 82.24C82.38 85.77 77.38 87.01 72.79 85.93L60.36 98.36C59.47 99.25 58.26 99.75 57 99.75L14.25 99.75C11.63 99.75 9.5 97.62 9.5 95L9.5 80.75C9.5 79.49 10 78.28 10.89 77.39L37.57 50.71C36.5 46.13 37.74 41.11 41.29 37.49L63.14 15.64C65 13.79 68 13.79 69.86 15.64ZM19 82.72L19 90.25L55.03 90.25L64.53 80.75L42.75 58.97Z"/>
+  </g>
+  <g id="Semibold-M" transform="matrix(1 0 0 1 1300.0 1033.7705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M70.36 15.14C72.5 17.27 72.5 20.73 70.36 22.86L48.55 44.67C47.01 46.24 47.01 48.76 48.51 50.29L73.17 74.95C74.74 76.49 77.26 76.49 78.79 74.99L100.64 53.14C102.77 51 106.23 51 108.36 53.14C110.5 55.27 110.5 58.73 108.36 60.86L86.47 82.75C82.8 86.36 77.72 87.68 73.01 86.71L60.86 98.86C59.84 99.89 58.45 100.46 57 100.46L14.25 100.46C11.23 100.46 8.79 98.02 8.79 95L8.79 80.75C8.79 79.3 9.36 77.91 10.39 76.89L36.78 50.49C35.82 45.78 37.15 40.69 40.79 36.99L62.64 15.14C64.77 13 68.23 13 70.36 15.14ZM19.71 83.01L19.71 89.54L54.74 89.54L63.52 80.75L42.75 59.97Z"/>
+  </g>
+  <g id="Bold-M" transform="matrix(1 0 0 1 1700.0 1033.7705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M70.87 14.63C73.28 17.05 73.28 20.95 70.87 23.37L49.06 45.17C47.79 46.47 47.79 48.53 49.02 49.78L73.67 74.44C74.97 75.71 77.03 75.71 78.28 74.48L100.13 52.63C102.55 50.22 106.45 50.22 108.87 52.63C111.28 55.05 111.28 58.95 108.87 61.37L86.97 83.26C83.22 86.94 78.08 88.35 73.25 87.48L61.37 99.37C60.21 100.52 58.64 101.18 57 101.18L14.25 101.18C10.84 101.18 8.07 98.41 8.07 95L8.07 80.75C8.07 79.11 8.73 77.54 9.88 76.38L36.01 50.25C35.15 45.43 36.57 40.27 40.28 36.48L62.13 14.63C64.55 12.22 68.45 12.22 70.87 14.63ZM20.43 83.31L20.43 88.82L54.44 88.82L62.52 80.75L42.75 60.98Z"/>
+  </g>
+  <g id="Regular-L" transform="matrix(1 0 0 1 500.0 1447.5705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M89.17 20.63C91.26 22.71 91.26 26.09 89.17 28.17L61.15 56.2C58.54 58.86 58.54 63.14 61.11 65.77L92.8 97.45C95.46 100.06 99.74 100.06 102.37 97.49L130.43 69.43C132.51 67.34 135.89 67.34 137.97 69.43C140.06 71.51 140.06 74.89 137.97 76.97L109.88 105.07C105.34 109.52 98.99 111.01 93.24 109.51L76.97 125.77C75.97 126.78 74.62 127.34 73.2 127.34L18.3 127.34C15.35 127.34 12.96 124.95 12.96 122L12.96 103.7C12.96 102.28 13.52 100.93 14.53 99.93L49.09 65.37C47.59 59.61 49.09 53.25 53.57 48.69L81.63 20.63C83.71 18.54 87.09 18.54 89.17 20.63ZM23.64 105.91L23.64 116.66L70.99 116.66L83.95 103.7L54.9 74.65Z"/>
+  </g>
+  <g id="Medium-L" transform="matrix(1 0 0 1 900.0 1447.5705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M89.71 20.09C92.1 22.47 92.1 26.33 89.71 28.71L61.7 56.73C59.37 59.1 59.37 62.9 61.65 65.23L93.33 96.9C95.7 99.23 99.5 99.23 101.83 96.95L129.89 68.89C132.27 66.5 136.13 66.5 138.51 68.89C140.9 71.27 140.9 75.13 138.51 77.51L110.41 105.62C105.79 110.14 99.37 111.73 93.48 110.35L77.51 126.31C76.37 127.46 74.82 128.1 73.2 128.1L18.3 128.1C14.93 128.1 12.2 125.37 12.2 122L12.2 103.7C12.2 102.08 12.84 100.53 13.99 99.39L48.24 65.13C46.87 59.24 48.47 52.8 53.03 48.15L81.09 20.09C83.47 17.7 87.33 17.7 89.71 20.09ZM24.4 106.23L24.4 115.9L70.67 115.9L82.87 103.7L54.9 75.73Z"/>
+  </g>
+  <g id="Semibold-L" transform="matrix(1 0 0 1 1300.0 1447.5705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M90.36 19.44C93.1 22.18 93.1 26.62 90.36 29.36L62.35 57.37C60.37 59.39 60.37 62.61 62.3 64.58L93.97 96.25C95.99 98.23 99.21 98.23 101.18 96.3L129.24 68.24C131.98 65.5 136.42 65.5 139.16 68.24C141.9 70.98 141.9 75.42 139.16 78.16L111.05 106.27C106.33 110.9 99.81 112.6 93.76 111.36L78.16 126.96C76.84 128.28 75.06 129.01 73.2 129.01L18.3 129.01C14.43 129.01 11.29 125.87 11.29 122L11.29 103.7C11.29 101.84 12.02 100.06 13.34 98.74L47.24 64.84C46 58.79 47.71 52.26 52.38 47.5L80.44 19.44C83.18 16.7 87.62 16.7 90.36 19.44ZM25.32 106.61L25.32 114.98L70.29 114.98L81.58 103.7L54.9 77.02Z"/>
+  </g>
+  <g id="Bold-L" transform="matrix(1 0 0 1 1700.0 1447.5705)">
+   <path class="monochrome-0 multicolor-0:tintColor hierarchical-0:primary SFSymbolsPreviewWireframe" d="M91.01 18.79C94.1 21.89 94.1 26.91 91.01 30.01L63 58.01C61.38 59.67 61.38 62.33 62.95 63.93L94.61 95.6C96.27 97.22 98.93 97.22 100.53 95.65L128.59 67.59C131.69 64.5 136.71 64.5 139.81 67.59C142.9 70.69 142.9 75.71 139.81 78.81L111.69 106.92C106.87 111.65 100.27 113.46 94.07 112.34L78.81 127.61C77.32 129.09 75.3 129.93 73.2 129.93L18.3 129.93C13.92 129.93 10.37 126.38 10.37 122L10.37 103.7C10.37 101.6 11.21 99.58 12.69 98.09L46.25 64.54C45.14 58.34 46.97 51.71 51.73 46.85L79.79 18.79C82.89 15.7 87.91 15.7 91.01 18.79ZM26.23 106.98L26.23 114.07L69.92 114.07L80.29 103.7L54.9 78.31Z"/>
+  </g>
+ </g>
+</svg>

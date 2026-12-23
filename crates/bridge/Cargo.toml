@@ -1,0 +1,29 @@
+[package]
+name = "maestro-core"
+description = "The UniFFI API the Maestro PDF app uses to reach its PDF engine."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "staticlib", "cdylib"]
+name = "maestro_core"
+
+[[bin]]
+# Generates the Swift bindings from the built library (`make bridge`).
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+pdfcraft-engine = { workspace = true }
+pdfcraft-ocr = { workspace = true }
+pdfcraft-platform = { workspace = true }
+pdfcraft-render = { workspace = true }
+uniffi = "0.32"
+thiserror = { workspace = true }
