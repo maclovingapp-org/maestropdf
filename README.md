@@ -101,8 +101,8 @@ Pick the **MaestroPDF** scheme, choose your own team under Signing & Capabilitie
 
 - [ArchiveKit](https://macloving.app/apps/archivekit): A focused archive studio for the Mac.
 - [DietPDF](https://macloving.app/apps/dietpdf): Make PDFs smaller without losing what matters.
-- [Mountwell](https://macloving.app/apps/mountwell): Put S3 buckets, SFTP servers and WebDAV shares in Finder's sidebar and work with them like a drive.
-- [NAS Guy](https://macloving.app/apps/nasguy): Your NAS. Handled.
+- [Mountwell](https://github.com/maclovingapp-org/Mountwell): Put S3 buckets, SFTP servers and WebDAV shares in Finder's sidebar and work with them like a drive.
+- [NAS Guy](https://github.com/maclovingapp-org/NASGuy): Your NAS. Handled.
 
 See [all apps](https://macloving.app/apps).
 
