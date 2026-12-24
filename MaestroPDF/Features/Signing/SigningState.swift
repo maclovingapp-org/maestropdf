@@ -342,7 +342,7 @@ final class SigningState {
 
     /// Where new digital IDs are saved.
     var idFolder: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSHomeDirectory())
+        let base = AppModel.applicationSupport
         return base.appendingPathComponent("Maestro PDF", isDirectory: true).appendingPathComponent("Digital IDs", isDirectory: true)
     }
 

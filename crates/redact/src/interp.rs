@@ -429,6 +429,8 @@ struct Walk {
     fallback: Rc<Metrics>,
     /// The current path: its operators, its bounding box in user space, and whether it clips.
     path: Vec<Op>,
+    /// Colour operators met inside the path; they apply to the paint that ends it.
+    pending: Vec<Op>,
     path_box: Option<[f64; 4]>,
     clip: bool,
     /// Painting operators written again under a clip that cuts the regions out: unchanged as
@@ -452,6 +454,7 @@ impl Walk {
             patterns: res_dict(doc, resources, b"Pattern").iter().map(|(n, _)| n.to_vec()).collect(),
             fallback: Rc::new(Metrics::fallback()),
             path: Vec::new(),
+            pending: Vec::new(),
             path_box: None,
             clip: false,
             clipped: HashSet::new(),
@@ -470,9 +473,26 @@ impl Walk {
             self.paint_path(scope, op, piece);
             return;
         }
+        if !self.path.is_empty() && matches!(o, b"g" | b"rg" | b"k" | b"G" | b"RG" | b"K" | b"cs" | b"CS" | b"sc" | b"SC" | b"scn" | b"SCN") {
+            // Renderers read a colour operator inside a path as the colour of the paint that ends
+            // it. Ending the path here wrote it out and left the paint without one to remove
+            // (upstream d25b3b284).
+            self.colour_state(&op);
+            self.pending.push(op);
+            return;
+        }
         if !self.path.is_empty() {
-            // A path not ended by a painting operator: pass it through.
+            // A path not ended by a painting operator: pass it through, unless it lies under a
+            // mark: a paint after it would then draw what the mark covers, so the page is refused.
+            if self.path_box.is_some_and(|b| scope.hits(b)) {
+                if scope.mode == Mode::Apply {
+                    self.out.ambiguous = true;
+                } else {
+                    self.out.residue += 1;
+                }
+            }
             piece.ops.append(&mut self.path);
+            piece.ops.append(&mut self.pending);
             self.path_box = None;
             self.clip = false;
         }
@@ -508,8 +528,20 @@ impl Walk {
             b"BI" => Self::inline_image(&self.gs, scope, &mut self.out, op, piece),
             b"sh" if scope.mode == Mode::Apply => Self::shading(&self.gs, scope, &mut self.clipped, op, piece),
             b"Do" => self.draw_xobject(doc, scope, resources, op, piece),
-            // `/Name scn` selects a pattern as the fill colour; numbers select a plain colour
-            // and clear it. `cs` with a space other than /Pattern clears it too.
+            b"scn" | b"SCN" | b"cs" | b"CS" | b"g" | b"rg" | b"k" | b"G" | b"RG" | b"K" => {
+                self.colour_state(&op);
+                Some(op)
+            }
+            _ => Some(op),
+        };
+        piece.ops.extend(kept);
+    }
+
+    /// Follows a colour operator: `/Name scn` selects a pattern as the fill colour; numbers select
+    /// a plain colour and clear it. `cs` with a space other than /Pattern clears it too.
+    fn colour_state(&mut self, op: &Op) {
+        let o = op.op.as_slice();
+        match o {
             b"scn" | b"SCN" => {
                 let fill = o == b"scn";
                 let picked = op.operands.last().and_then(Object::as_name).map(<[u8]>::to_vec);
@@ -521,7 +553,6 @@ impl Walk {
                 } else {
                     self.gs.stroke_pattern = picked;
                 }
-                Some(op)
             }
             b"cs" | b"CS" => {
                 if op.name(0) != Some(b"Pattern") {
@@ -531,19 +562,11 @@ impl Walk {
                         self.gs.stroke_pattern = None;
                     }
                 }
-                Some(op)
             }
-            b"g" | b"rg" | b"k" => {
-                self.gs.fill_pattern = None;
-                Some(op)
-            }
-            b"G" | b"RG" | b"K" => {
-                self.gs.stroke_pattern = None;
-                Some(op)
-            }
-            _ => Some(op),
-        };
-        piece.ops.extend(kept);
+            b"g" | b"rg" | b"k" => self.gs.fill_pattern = None,
+            b"G" | b"RG" | b"K" => self.gs.stroke_pattern = None,
+            _ => {}
+        }
     }
 
     /// Path construction: collects the operator and grows the path's bounding box.
@@ -568,6 +591,7 @@ impl Walk {
     /// A painting operator ends the path; one under a region is removed (or kept as a clip).
     fn paint_path(&mut self, scope: &mut Scope<'_>, op: Op, piece: &mut Piece) {
         let body = std::mem::take(&mut self.path);
+        let colours = std::mem::take(&mut self.pending);
         let bbox = self.path_box.take();
         let clips = std::mem::replace(&mut self.clip, false);
         let hit = scope.mode == Mode::Apply && op.op.as_slice() != b"n" && bbox.is_some_and(|b| scope.hits(b));
@@ -579,6 +603,7 @@ impl Walk {
             let fills = matches!(o, b"f" | b"F" | b"f*" | b"B" | b"B*" | b"b" | b"b*");
             uses_patterns(&mut self.out, &self.gs, fills, strokes);
             piece.ops.extend(body);
+            piece.ops.extend(colours);
             piece.ops.push(op);
             return;
         }
@@ -590,6 +615,8 @@ impl Walk {
             piece.ops.extend(body);
             piece.ops.push(Op::new("n", vec![]));
         }
+        // The colours stay set for what follows.
+        piece.ops.extend(colours);
         // Partial vector redaction must not retain underlying drawing commands
         // behind clipping (F-008). Refuse partial clip retention and remove the path.
     }

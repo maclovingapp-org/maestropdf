@@ -223,7 +223,7 @@ enum FormKeys {
             case 48:
                 FormActions.tabToNext(model, tab, forward: !flags.contains(.shift))
                 return true
-            case 126, 125 where flags.isEmpty:
+            case 126 where flags.isEmpty, 125 where flags.isEmpty:
                 guard let values = ListKeys.step(f, down: event.keyCode == 125) else { return true }
                 FormActions.edit(model, tab) { try model.engine.formSetValue(document: tab.id, name: f.name, value: .choice(values: values)) }
                 return true
@@ -249,10 +249,10 @@ enum FormKeys {
         case 53:
             state.focus = nil
             return true
-        case 123, 126 where f.kind == .radio:
+        case 123 where f.kind == .radio, 126 where f.kind == .radio:
             FormActions.stepRadio(model, tab, forward: false)
             return true
-        case 124, 125 where f.kind == .radio:
+        case 124 where f.kind == .radio, 125 where f.kind == .radio:
             FormActions.stepRadio(model, tab, forward: true)
             return true
         default:

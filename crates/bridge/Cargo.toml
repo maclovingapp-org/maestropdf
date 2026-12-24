@@ -27,3 +27,6 @@ pdfcraft-platform = { workspace = true }
 pdfcraft-render = { workspace = true }
 uniffi = "0.32"
 thiserror = { workspace = true }
+
+[dev-dependencies]
+flate2 = { workspace = true }

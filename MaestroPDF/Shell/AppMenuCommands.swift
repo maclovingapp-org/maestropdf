@@ -209,6 +209,7 @@ enum MainWindowOpener {
 
     /// Shows the main window, opening it again if it was closed.
     static func show() {
+        guard !AppModel.isTesting else { return }
         if let window = AppWindows.shared.frontModel.window.flatMap({ $0.isVisible ? $0 : nil })
             ?? NSApp.windows.first(where: { $0.title == "Maestro PDF" && $0.isVisible }) {
             if window.isMiniaturized { window.deminiaturize(nil) }

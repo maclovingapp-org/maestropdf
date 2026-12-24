@@ -24,6 +24,7 @@ mod interp;
 mod overlay;
 mod pattern_guard;
 pub mod patterns;
+pub mod repeats;
 pub mod sanitize;
 mod tags;
 #[cfg(test)]

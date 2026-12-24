@@ -227,8 +227,8 @@ struct CommentContextMenu: View {
         .disabled(!allowed)
         Button(marked ? "Remove checkmark" : "Mark with checkmark") { actions.mark(key, !marked) }.disabled(!allowed)
         Button("Copy text") {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(a.contents ?? "", forType: .string)
+            AppModel.pasteboard.clearContents()
+            AppModel.pasteboard.setString(a.contents ?? "", forType: .string)
         }
         Divider()
         Button(several > 0 ? "Copy comments" : "Copy comment") { select(); actions.copySelected() }

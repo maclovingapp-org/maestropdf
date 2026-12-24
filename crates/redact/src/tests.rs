@@ -4468,3 +4468,30 @@ fn a_redacted_form_xobject_drops_the_source_text_of_added_content() {
     let bytes = write_full(&doc, &SaveOptions { object_streams: false, ..SaveOptions::default() }).unwrap();
     assert!(!bytes.windows(4).any(|w| w == b"1234"), "redacted text left in the saved file");
 }
+
+/// A colour operator between a path's construction and its paint is read by renderers as the
+/// colour the paint uses. It must not end the path early: the path stayed in the stream, under
+/// the mark, and the paint after it filled it (upstream d25b3b284).
+#[test]
+fn a_colour_operator_inside_a_path_does_not_keep_the_path() {
+    for colour in ["1 0 0 rg", "0 g", "0 0 0 1 k", "/DeviceRGB cs 1 0 0 sc", "0 0 1 RG", "/P1 scn"] {
+        let drawing = format!("100 100 m 160 100 l 160 120 l 100 120 l h {colour} f 10 10 20 20 re f");
+        let mut doc = one_page(drawing.as_bytes(), "", vec![]);
+        mark(&mut doc, 0, &[[90.0, 95.0, 170.0, 125.0]], "");
+        let r = apply(&mut doc, None).unwrap();
+        assert_eq!(r.paths_removed, 1, "{colour}");
+        let c = content(&doc, 0);
+        assert!(!c.contains("160 100 l") && !c.contains("160 120 l"), "{colour}: {c}");
+        let words = c.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(words.contains(colour) && words.contains("10 10 20 20 re"), "the colour stays set for the rest: {c}");
+    }
+}
+
+/// Text inside a path is not valid content; when the open path sits under a mark, the page is
+/// refused instead of the path being written out.
+#[test]
+fn a_path_left_open_under_a_mark_by_other_content_refuses_the_page() {
+    let mut doc = one_page(b"100 100 m 160 100 l 160 120 l 100 120 l h BT ET f", "", vec![]);
+    mark(&mut doc, 0, &[[90.0, 95.0, 170.0, 125.0]], "");
+    assert!(apply(&mut doc, None).is_err());
+}

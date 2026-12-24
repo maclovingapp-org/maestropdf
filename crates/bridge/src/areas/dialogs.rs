@@ -1040,11 +1040,17 @@ pub struct RecoverySnapshotInfo {
 
 #[uniffi::export]
 impl Engine {
+    /// The recovery file of `document` could not be written: offer its snapshot again next time.
+    pub fn autosave_failed(&self, document: u64) -> Result<(), BridgeError> {
+        self.lock()?.autosave_failed(doc(document));
+        Ok(())
+    }
+
     /// Documents changed since the last call, with their working file, for the recovery store.
     pub fn autosave_snapshots(&self) -> Result<Vec<RecoverySnapshotInfo>, BridgeError> {
-        Ok(self
-            .lock()?
-            .autosave_snapshots()
+        // Copied after the lock is released: a snapshot is the size of the document.
+        let snapshots = self.lock()?.autosave_snapshots();
+        Ok(snapshots
             .into_iter()
             .map(|s| RecoverySnapshotInfo { document: s.doc.0, name: s.name, path: s.path, bytes: s.bytes.as_ref().clone(), encrypted: s.encrypted })
             .collect())

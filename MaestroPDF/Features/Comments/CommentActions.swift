@@ -230,8 +230,8 @@ struct CommentActions {
         do {
             let xfdf = try engine.copyComments(document: tab.id, keys: keys)
             store.clipboard = (xfdf, keys.count)
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(xfdf, forType: .string)
+            AppModel.pasteboard.clearContents()
+            AppModel.pasteboard.setString(xfdf, forType: .string)
             return true
         } catch {
             model.errorMessage = error.localizedDescription
@@ -241,7 +241,7 @@ struct CommentActions {
 
     /// The comments to paste: XFDF on the system clipboard, else the app's own copy.
     private var pasteText: String? {
-        if let s = NSPasteboard.general.string(forType: .string), copiedCommentCount(xfdf: s) > 0 { return s }
+        if let s = AppModel.pasteboard.string(forType: .string), copiedCommentCount(xfdf: s) > 0 { return s }
         return store.clipboard?.xfdf
     }
 

@@ -671,7 +671,7 @@ impl Engine {
         let source = AttachmentSource::Annotation { page: usize_of(key.page), index: usize_of(key.index) };
         let att = d.info.attachments.iter().find(|f| f.source == source).ok_or_else(|| BridgeError::Edit { message: "That comment has no file.".into() })?;
         let data = pdfcraft_render::attachment_data(&d.bytes, d.password.as_deref(), att).map_err(|message| BridgeError::Io { message })?;
-        Ok(CommentFile { name: att.name.clone(), data })
+        Ok(CommentFile { name: super::navigation::attachment_file_name(&att.name), data })
     }
 
     /// Copy comments as XFDF, each with its replies (for Paste comments in any document).

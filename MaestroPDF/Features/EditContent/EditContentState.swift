@@ -523,7 +523,7 @@ final class EditContentState {
                 model.errorMessage = error.localizedDescription
                 return true
             }
-            let pb = NSPasteboard.general
+            let pb = AppModel.pasteboard
             pb.clearContents()
             if let item = addedItems(tab, engine: model.engine, page: s.key.page).first(where: { $0.index == s.index }), let text = item.text {
                 pb.setString(text, forType: .string)
@@ -552,7 +552,7 @@ final class EditContentState {
     /// Whether ⌘V has something for the canvas: copied added content still on top of the
     /// pasteboard, or an image.
     func canPaste() -> Bool {
-        let pb = NSPasteboard.general
+        let pb = AppModel.pasteboard
         if hasCopiedContent(), copiedChangeCount == pb.changeCount { return true }
         return pb.canReadObject(forClasses: [NSImage.self], options: nil) && pb.string(forType: .string) == nil
     }
@@ -562,7 +562,7 @@ final class EditContentState {
     /// left to whatever takes text.
     @discardableResult
     func paste(_ tab: DocumentTab, model: AppModel, page: Int? = nil) -> Bool {
-        let pb = NSPasteboard.general
+        let pb = AppModel.pasteboard
         let target = page ?? selectedAdded.map(\.key.page) ?? selectedImage.map(\.key.page) ?? tab.currentPage
         if hasCopiedContent(), copiedChangeCount == pb.changeCount {
             finishDraft(model)

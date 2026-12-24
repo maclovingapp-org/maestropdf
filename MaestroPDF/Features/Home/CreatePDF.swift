@@ -119,7 +119,7 @@ enum CreatePDF {
 
     /// Create ▸ Clipboard: the image on the clipboard (one page, its size), or else its text.
     static func clipboard(_ model: AppModel) {
-        let pasteboard = NSPasteboard.general
+        let pasteboard = AppModel.pasteboard
         if let image = NSImage(pasteboard: pasteboard) {
             guard let png = pngData(image) else {
                 model.toast(String(localized: "Couldn't create a PDF: the clipboard image is empty, malformed or exceeds size limits"))

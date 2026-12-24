@@ -159,8 +159,7 @@ struct FillFieldsLayer: View {
     /// The page has a raster made since the last edit (older ones only stand in until it comes).
     static func pageIsFresh(_ tab: DocumentTab, _ page: Int) -> Bool {
         _ = tab.renderer.generation
-        let prefix = "\(page)@"
-        return tab.renderer.images.keys.contains { $0.hasPrefix(prefix) }
+        return tab.renderer.images.widest(page: page) != nil
     }
 
     @ViewBuilder

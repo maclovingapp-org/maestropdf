@@ -230,7 +230,8 @@ fn is_plain_file_name(name: &str) -> bool {
     !(name.is_empty() || name.ends_with(['.', ' ']) || name.contains(['/', '\\']) || name == "." || name == "..")
 }
 
-/// Write each file into `dir` (through a temporary file renamed into place). Nothing is written
+/// Write each file into `dir` (through a temporary file renamed into place), as "name (2).pdf"
+/// when the name is taken. Nothing is written
 /// when a name is not a plain file name.
 fn write_files(dir: &str, named: &[(String, Arc<Vec<u8>>)]) -> Result<WrittenFiles, BridgeError> {
     if let Some((name, _)) = named.iter().find(|(name, _)| !is_plain_file_name(name)) {
@@ -238,13 +239,9 @@ fn write_files(dir: &str, named: &[(String, Arc<Vec<u8>>)]) -> Result<WrittenFil
     }
     let dir_path = PathBuf::from(dir);
     for (name, bytes) in named {
-        let target = dir_path.join(name);
-        let temp = dir_path.join(format!(".{name}.maestro-tmp"));
-        std::fs::write(&temp, bytes.as_slice()).map_err(|e| io(format!("Couldn't write {name}: {e}")))?;
-        if let Err(e) = std::fs::rename(&temp, &target) {
-            let _ = std::fs::remove_file(&temp);
-            return Err(io(format!("Couldn't write {name}: {e}")));
-        }
+        // Never over a file that is already there.
+        let target = super::convert_protect::free_name(&dir_path, name).ok_or_else(|| io(format!("Couldn't write {name}: no free file name")))?;
+        crate::document::replace_file(&target, bytes.as_slice()).map_err(|e| io(format!("Couldn't write {name}: {e}")))?;
     }
     Ok(WrittenFiles { count: to_u32(named.len()), directory: dir.to_owned() })
 }

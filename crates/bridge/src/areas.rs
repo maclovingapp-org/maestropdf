@@ -11,3 +11,7 @@ mod edit_content;
 mod convert_protect;
 mod dialogs;
 mod review_tools;
+
+pub(crate) use navigation::forget_text;
+#[cfg(test)]
+mod robustness_tests;

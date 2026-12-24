@@ -439,8 +439,8 @@ private struct CommentCard: View {
             }
             Button(marked ? "Remove checkmark" : "Mark with checkmark") { actions.mark(key, !marked) }
             Button("Copy text") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(item.contents ?? "", forType: .string)
+                AppModel.pasteboard.clearContents()
+                AppModel.pasteboard.setString(item.contents ?? "", forType: .string)
             }
             Button("Make Current Properties Default") { actions.makeDefault(key) }.disabled(item.defaultTool == nil)
             Button("Copy comment") {
@@ -514,8 +514,8 @@ private struct ReplyRow: View {
         return Menu {
             Button("Edit") { state.editing = (key, reply.contents ?? "") }
             Button("Copy text") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(reply.contents ?? "", forType: .string)
+                AppModel.pasteboard.clearContents()
+                AppModel.pasteboard.setString(reply.contents ?? "", forType: .string)
             }
             Divider()
             Button("Delete") { actions.delete([key]) }.disabled(!reply.deletable)

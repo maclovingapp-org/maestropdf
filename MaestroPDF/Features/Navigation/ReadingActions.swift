@@ -57,13 +57,13 @@ enum ReadingActions {
             model.toast(String(localized: "The document's security settings don't allow copying text and images"))
             return true
         }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        AppModel.pasteboard.clearContents()
+        AppModel.pasteboard.setString(text, forType: .string)
         // Copy with formatting: a run's fonts, sizes and styles go beside the plain text, for apps
         // that paste rich text. A capped copy would paste less than the plain text holds, so the
         // engine leaves it out then.
         if let html = richText(model, tab: tab), let data = html.data(using: .utf8) {
-            NSPasteboard.general.setData(data, forType: .html)
+            AppModel.pasteboard.setData(data, forType: .html)
         }
         return true
     }
@@ -371,14 +371,14 @@ enum ReadingActions {
             if originalFormat {
                 let file = try model.engine.navigationCopyImageFile(document: tab.id, page: UInt32(page), index: index)
                 let url = try clipboardFile(named: file.name, bytes: Data(file.bytes))
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.writeObjects([url as NSURL])
+                AppModel.pasteboard.clearContents()
+                AppModel.pasteboard.writeObjects([url as NSURL])
                 model.toast(String(localized: "The image has been copied as a \(file.extension.uppercased()) file"))
             } else {
                 let pixels = try model.engine.navigationCopyImage(document: tab.id, page: UInt32(page), index: index)
                 guard let image = straightImage(pixels) else { throw CocoaError(.coderInvalidValue) }
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.writeObjects([NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))])
+                AppModel.pasteboard.clearContents()
+                AppModel.pasteboard.writeObjects([NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))])
                 model.toast(String(localized: "The image has been copied (\(pixels.width) × \(pixels.height) pixels)"))
             }
         } catch {
@@ -400,7 +400,8 @@ enum ReadingActions {
     /// Write the copied file to the app's own clipboard folder in Caches (never the shared
     /// temporary folder), replacing the previous copy, and return its URL.
     static func clipboardFile(named name: String, bytes: Data) throws -> URL {
-        let caches = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        let caches = AppModel.isTesting ? AppModel.applicationSupport
+            : try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
         let dir = caches.appendingPathComponent(Bundle.main.bundleIdentifier ?? "Maestro PDF").appendingPathComponent("Clipboard")
         try? FileManager.default.removeItem(at: dir)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -446,8 +447,8 @@ enum ReadingActions {
                 case let .success(image):
                     guard let cg = PageRenderer.makeImage(image) else { return }
                     let ns = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.writeObjects([ns])
+                    AppModel.pasteboard.clearContents()
+                    AppModel.pasteboard.writeObjects([ns])
                     model.toast(String(localized: "The selected area has been copied (\(image.width) × \(image.height) pixels)"))
                 case let .failure(error):
                     model.toast(String(localized: "Couldn't take the snapshot: \(error.localizedDescription)"))

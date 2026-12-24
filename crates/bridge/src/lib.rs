@@ -53,19 +53,25 @@ impl From<pdfcraft_engine::EditError> for BridgeError {
 #[derive(uniffi::Object)]
 pub struct Engine {
     session: Mutex<Session>,
+    /// Tells engines apart in the caches they share: every engine numbers its documents from 1.
+    serial: u64,
 }
 
 #[uniffi::export]
 impl Engine {
     #[uniffi::constructor]
     pub fn new() -> Arc<Self> {
-        Arc::new(Self { session: Mutex::new(Session::new()) })
+        static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        Arc::new(Self { session: Mutex::new(Session::new()), serial: SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed) })
     }
 }
 
 impl Engine {
     pub(crate) fn lock(&self) -> Result<MutexGuard<'_, Session>, BridgeError> {
-        self.session.lock().map_err(|_| BridgeError::Internal)
+        // A panic in one call (the engine's guards catch most) poisons the lock. Refusing every
+        // later call would take the unsaved changes of all open documents with it, so carry on:
+        // an edit replaces the document's state only once it has succeeded.
+        Ok(self.session.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
     }
 }
 

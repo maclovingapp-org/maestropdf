@@ -764,7 +764,7 @@ struct EditContentOverlay: View {
         }
         Button("Copy Image") { _ = EditContent.copyPageImage(model, page: context.page, index: i) }
         Button("Paste") { EditContent.pasteImage(model, tab: tab, page: context.page) }
-            .disabled(!NSPasteboard.general.canReadObject(forClasses: [NSImage.self], options: nil))
+            .disabled(!AppModel.pasteboard.canReadObject(forClasses: [NSImage.self], options: nil))
         Divider()
         if !img.isForm, img.hasCrop { Button("Remove crop") { edit(.removeCrop) } }
         Button("Flip horizontal") { edit(.flip(horizontal: true)) }

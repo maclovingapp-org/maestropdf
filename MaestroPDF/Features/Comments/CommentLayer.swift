@@ -360,7 +360,7 @@ struct CommentLayer: View {
 
     /// A raster of this page made since the last edit is on screen (the stale one is a placeholder).
     private var freshRaster: Bool {
-        tab.renderer.images.keys.contains { $0.hasPrefix("\(page)@") }
+        tab.renderer.images.widest(page: page) != nil
     }
 
     // MARK: Hover tip

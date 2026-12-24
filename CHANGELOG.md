@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1
+
+- Redaction now also clears the removed text from the title, keywords, hidden metadata and bookmarks.
+- Some drawings that stayed in the file under a redaction mark are now removed.
+- A recovered document keeps its recovery copy until you save it.
+- Exports and splits never overwrite a file that's already there.
+- Find is about seven times faster in very long documents, and opening a large file no longer holds up the others.
+
 ## 2.0.0
 
 - A new look: a black frame around a light page area, soft colours, new icons and a new typeface, with a matching dark mode. Everything is where it was.

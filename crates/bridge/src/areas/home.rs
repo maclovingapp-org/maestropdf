@@ -398,25 +398,13 @@ impl Engine {
                 left_out.push(format!("{name} (no unused output name)"));
                 continue;
             };
-            match write_atomically(&target, &pdf) {
+            match crate::document::replace_file(&target, &pdf) {
                 Ok(()) => written += 1,
                 Err(e) => left_out.push(format!("{filename} ({e})")),
             }
         }
         Ok(SeparateReport { written, left_out })
     }
-}
-
-/// Write `bytes` to `target` through a temporary file in the same folder.
-fn write_atomically(target: &Path, bytes: &[u8]) -> Result<(), String> {
-    let dir = target.parent().ok_or("no folder")?;
-    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let temp = dir.join(format!(".{name}.maestro-tmp"));
-    std::fs::write(&temp, bytes).map_err(|e| e.to_string())?;
-    std::fs::rename(&temp, target).map_err(|e| {
-        let _ = std::fs::remove_file(&temp);
-        e.to_string()
-    })
 }
 
 #[cfg(test)]

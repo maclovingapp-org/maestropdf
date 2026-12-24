@@ -63,12 +63,13 @@ struct DialogsTests {
         p.readingPreset = before
     }
 
-    @Test func recoveryStoreFindsOnlyDeadInstances() throws {
+    @Test func recoveryStoreFindsOnlyDeadInstances() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("maestro-recovery-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = RecoveryStore(directory: dir)
         store.claim()
-        store.write(RecoverySnapshotInfo(document: 7, name: "a.pdf", path: "/tmp/a.pdf", bytes: Data("%PDF-1.7".utf8), encrypted: false))
+        let snapshot = RecoverySnapshotInfo(document: 7, name: "a.pdf", path: "/tmp/a.pdf", bytes: Data("%PDF-1.7".utf8), encrypted: false)
+        #expect(await store.write(snapshot))
         // Our own files are not leftovers.
         #expect(store.leftovers().isEmpty)
         // A file from an instance that is no longer running is.
@@ -80,6 +81,17 @@ struct DialogsTests {
         store.discard(left[0])
         #expect(store.leftovers().isEmpty)
         store.prune(keeping: [])
+        // A document closed while its snapshot is being written leaves no file behind.
+        let writing = Task { await store.write(snapshot) }
+        await Task.yield()
+        store.remove(document: 7)
+        _ = await writing.value
+        store.remove(document: 7)
+        // A snapshot that can't be written says so.
+        try FileManager.default.removeItem(at: dir)
+        try Data().write(to: dir)
+        #expect(await store.write(snapshot) == false)
+        try FileManager.default.removeItem(at: dir)
         store.clearOwn()
         #expect(((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).isEmpty)
     }
@@ -193,7 +205,14 @@ struct DialogsTests {
         #expect(!services.passwordWasWrong)
         #expect(model.tabs.count == tabsBefore + 1)
         #expect(model.tabs.last?.url?.path == "/tmp/first.pdf")
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("first.pdf").path), "recovered: its file goes")
+        // Recovered but not saved: a second crash must find it again, so its file stays, as this
+        // instance's. It goes once the document has no unsaved changes.
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("first.pdf").path))
+        #expect(model.tabs.last?.isDirty == true)
+        let meta = try JSONDecoder.recovery.decode(RecoveryStore.Meta.self, from: Data(contentsOf: dir.appendingPathComponent("first.json")))
+        #expect(meta.instance == ProcessInfo.processInfo.processIdentifier)
+        services.recovery.prune(keeping: [])
+        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("first.pdf").path), "saved: its file goes")
 
         services.skipPassword()
         #expect(services.passwordEntry == nil)

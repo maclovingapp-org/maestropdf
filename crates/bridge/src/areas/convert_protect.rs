@@ -654,10 +654,11 @@ impl Engine {
         if search.mode != RedactSearchMode::Patterns && needles.is_empty() {
             return Ok(RedactSearchResult { found: 0, summary: self.summary_of(document)? });
         }
-        let edits = self.convert_protect_with_doc(document, |d| {
-            let mut r = text_renderer(d);
+        // Reading every page's text happens outside the session lock.
+        let (mut r, pages) = self.convert_protect_with_doc(document, |d| Ok((text_renderer(d), d.info.pages.clone())))?;
+        let edits = {
             let mut edits = Vec::new();
-            for (page, info) in d.info.pages.iter().enumerate() {
+            for (page, info) in pages.iter().enumerate() {
                 let Some(text) = page_text(&mut r, page) else { continue };
                 let hits: Vec<std::ops::Range<usize>> = match (search.mode, pattern) {
                     (RedactSearchMode::Patterns, Some(p)) => text.find_with(|c| pdfcraft_engine::find_pattern(p, c)),
@@ -671,8 +672,8 @@ impl Engine {
                     }
                 }
             }
-            Ok(edits)
-        })?;
+            edits
+        };
         let found = u32_of(edits.len());
         let summary =
             if edits.is_empty() { self.summary_of(document)? } else { self.convert_protect_apply_edit(document, Edit::Batch { label: "Mark for redaction".into(), edits })? };
@@ -936,7 +937,11 @@ pub fn office_extension(kind: OfficeKind) -> String {
 fn export_run(src: ExportSource, o: &ExportOptions, stem: &str, dir: &std::path::Path, job: &Job) -> String {
     let pages: Vec<usize> = o.pages.iter().map(|p| usize_of(*p)).collect();
     let total = pages.len();
-    let sink = |name: &str, bytes: &[u8]| std::fs::write(dir.join(name), bytes).map_err(|e| format!("{name}: {e}"));
+    // Never over a file that is already there: "notes.txt" may be the user's own.
+    let sink = |name: &str, bytes: &[u8]| {
+        let target = free_name(dir, name).ok_or_else(|| format!("{name}: no free file name"))?;
+        crate::document::replace_file(&target, bytes).map_err(|e| format!("{name}: {e}"))
+    };
     let progress = |done: usize| {
         job.set(|s| {
             s.done = u32_of(done);
@@ -1030,7 +1035,10 @@ impl Engine {
         }
         let (src, name) = self.convert_protect_with_doc(document, |d| {
             d.check_copying()?;
-            Ok((d.export_source(), stem(&d.name)))
+            // The name may come from the document (an attachment opened from it): keep it inside
+            // the chosen folder.
+            let name = super::organize::file_stem_from_user(&stem(&d.name));
+            Ok((d.export_source(), if name.is_empty() { "document".to_owned() } else { name }))
         })?;
         let (id, j) = new_job(String::new(), options.pages.len())?;
         spawn("maestro-export", j, move |job| {
@@ -2220,7 +2228,7 @@ pub fn scan_builtin_actions() -> Vec<ActionInfo> {
         .collect()
 }
 
-fn free_name(dir: &std::path::Path, name: &str) -> Option<std::path::PathBuf> {
+pub(super) fn free_name(dir: &std::path::Path, name: &str) -> Option<std::path::PathBuf> {
     let source = std::path::Path::new(name);
     let filename = source.file_name()?;
     let stem = source.file_stem().unwrap_or(filename).to_string_lossy().into_owned();
@@ -2256,7 +2264,7 @@ pub fn start_action(name: String, paths: Vec<String>, folder: String) -> Result<
             let r = std::fs::read(path).map_err(|e| e.to_string()).and_then(|bytes| {
                 let out = pdfcraft_engine::actions::run_on(&action, &file, Arc::new(bytes), |_, _| {})?;
                 let target = free_name(&dir, &file).ok_or("no free file name")?;
-                std::fs::write(target, out.bytes.as_slice()).map_err(|e| e.to_string())
+                crate::document::replace_file(&target, out.bytes.as_slice()).map_err(|e| e.to_string())
             });
             match r {
                 Ok(()) => ok += 1,

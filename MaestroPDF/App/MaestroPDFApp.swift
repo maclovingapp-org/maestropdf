@@ -24,8 +24,9 @@ struct MaestroPDFApp: App {
             .task { AboutOpener.action = { MaclovingAbout.show() } }
             .frame(minWidth: Metrics.windowMinSize.width, minHeight: Metrics.windowMinSize.height)
         }
-        // Always open at launch, even when the last session ended with it closed.
-        .defaultLaunchBehavior(.presented)
+        // Always open at launch, even when the last session ended with it closed. Unit tests run
+        // without a window (they build their own models).
+        .defaultLaunchBehavior(AppModel.isTesting ? .suppressed : .presented)
         // Files from Finder go to AppDelegate.application(_:open:) as tabs. Left to SwiftUI, an open
         // event replaced this window, and closing the last window quit the app.
         .handlesExternalEvents(matching: [])
@@ -149,6 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        guard !AppModel.isTesting else { return }
         FinderServices.install()
         // File › Import from iPhone or iPad, once SwiftUI has built the menu bar.
         Task { @MainActor in
@@ -263,7 +265,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateCancel
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !AppModel.isTesting }
 
     /// Right-click the Dock icon: recent files, then Merge PDFs… and Split PDF….
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {

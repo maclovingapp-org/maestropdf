@@ -105,10 +105,11 @@ impl Engine {
     pub fn open_file(&self, path: String, password: Option<String>) -> Result<DocumentSummary, BridgeError> {
         let bytes = std::fs::read(&path).map_err(|e| BridgeError::Io { message: e.to_string() })?;
         let name = std::path::Path::new(&path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.clone());
-        let id = {
-            let mut session = self.lock()?;
-            session.open(name, Some(path), Arc::new(bytes), password.as_deref()).map_err(open_error)?
-        };
+        // Reading a long file takes a second or more. Only the step that adds it to the session
+        // holds the lock, so calls about the other documents don't wait.
+        let context = self.lock()?.open_context();
+        let prepared = context.prepare_open(name, Some(path), Arc::new(bytes), password.as_deref()).map_err(open_error)?;
+        let id = self.lock()?.commit_open(prepared);
         self.summary_of(id.0)
     }
 
@@ -127,6 +128,7 @@ impl Engine {
 
     pub fn close(&self, document: u64) -> Result<(), BridgeError> {
         self.lock()?.close(doc(document));
+        crate::areas::forget_text((self.serial, document));
         Ok(())
     }
 

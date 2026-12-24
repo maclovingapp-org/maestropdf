@@ -163,8 +163,42 @@ final class PageRenderer {
     @ObservationIgnored private var polling: Task<Void, Never>?
     @ObservationIgnored private var pending: Set<String> = []
 
-    /// Cached page images, keyed by page and scale bucket.
-    private(set) var images: [String: CGImage] = [:]
+    /// Page images keyed by page and scale bucket, with each page's keys and the total size kept
+    /// alongside: the organize grid holds a thousand, and searching all of them for every
+    /// thumbnail drawn or received kept the main thread busy.
+    struct ImageCache {
+        private(set) var byKey: [String: CGImage] = [:]
+        private var keysOfPage: [Int: Set<String>] = [:]
+        private(set) var bytes = 0
+
+        subscript(key: String) -> CGImage? { byKey[key] }
+
+        mutating func insert(_ image: CGImage, key: String, page: Int) {
+            remove(key, page: page)
+            byKey[key] = image
+            keysOfPage[page, default: []].insert(key)
+            bytes += image.bytesPerRow * image.height
+        }
+
+        mutating func remove(_ key: String, page: Int) {
+            guard let old = byKey.removeValue(forKey: key) else { return }
+            bytes -= old.bytesPerRow * old.height
+            keysOfPage[page]?.remove(key)
+            if keysOfPage[page]?.isEmpty == true { keysOfPage[page] = nil }
+        }
+
+        mutating func remove(page: Int) {
+            for key in keysOfPage[page] ?? [] { remove(key, page: page) }
+        }
+
+        /// The widest image of a page.
+        func widest(page: Int) -> CGImage? {
+            keysOfPage[page]?.compactMap { byKey[$0] }.max { $0.width < $1.width }
+        }
+    }
+
+    /// Cached page images.
+    private(set) var images = ImageCache()
     /// Increments when a new image arrives, so views redraw.
     private(set) var generation = 0
 
@@ -247,7 +281,7 @@ final class PageRenderer {
     /// Under memory pressure: keep only what the canvas needs right now.
     func relieve(critical: Bool) {
         trim(around: lastPage, limit: critical ? 4 : 10)
-        stale.removeAll()
+        stale = ImageCache()
         if let scale = tiles.values.map(\.scale).max() { trimTiles(keeping: scale, limit: critical ? 24 : 40, others: 0) }
     }
 
@@ -262,9 +296,7 @@ final class PageRenderer {
 
     /// The sharpest cached image for a page at any scale (a placeholder while the exact one renders).
     func anyImage(page: Int) -> CGImage? {
-        let prefix = "\(page)@"
-        return images.filter { $0.key.hasPrefix(prefix) }.max { $0.value.width < $1.value.width }?.value
-            ?? stale.filter { $0.key.hasPrefix(prefix) }.max { $0.value.width < $1.value.width }?.value
+        images.widest(page: page) ?? stale.widest(page: page)
     }
 
     /// The scale of the quick, small picture a page shows until its sharp one is ready.
@@ -315,7 +347,7 @@ final class PageRenderer {
     /// `anyImage`) until fresh ones arrive, so pages don't flash white after an edit.
     func invalidate() {
         stale = images
-        images.removeAll()
+        images = ImageCache()
         tiles.removeAll()
         tileOrder.removeAll()
         pending.removeAll()
@@ -325,13 +357,14 @@ final class PageRenderer {
     }
 
     /// The images from before the last change, used only as placeholders.
-    @ObservationIgnored private var stale: [String: CGImage] = [:]
+    @ObservationIgnored private var stale = ImageCache()
 
     /// Keep at most `limit` images, dropping those far from `around`.
     func trim(around page: Int, limit: Int = 24, bytes: Int = 256 << 20) {
         lastPage = page
         // Nearest pages first; for one page, the newest picture (the current zoom) first.
-        let sorted = images.keys.sorted {
+        guard images.byKey.count > limit || images.bytes > bytes else { return }
+        let sorted = images.byKey.keys.sorted {
             let (a, b) = (abs(pageOf($0) - page), abs(pageOf($1) - page))
             return a != b ? a < b : (arrival[$0] ?? 0) > (arrival[$1] ?? 0)
         }
@@ -339,7 +372,7 @@ final class PageRenderer {
         for (i, key) in sorted.enumerated() {
             guard let image = images[key] else { continue }
             total += image.bytesPerRow * image.height
-            if i >= limit || total > bytes { images[key] = nil; arrival[key] = nil }
+            if i >= limit || total > bytes { images.remove(key, page: pageOf(key)); arrival[key] = nil }
         }
     }
 
@@ -386,12 +419,17 @@ final class PageRenderer {
         let key = Self.key(page: Int(result.page), scale: result.scale)
         pending.remove(key)
         guard result.error == nil, result.width > 0, result.height > 0, let image = Self.makeImage(result) else { return }
-        images[key] = image
+        keep(image, key: key, page: Int(result.page))
+    }
+
+    /// Cache a page picture that just arrived.
+    func keep(_ image: CGImage, key: String, page: Int) {
+        images.insert(image, key: key, page: page)
         arrivals += 1
         arrival[key] = arrivals
         // The byte budget only (callers set their own counts: the organize grid keeps many).
         trim(around: lastPage, limit: .max)
-        stale = stale.filter { !$0.key.hasPrefix("\(result.page)@") }
+        stale.remove(page: page)
         generation += 1
     }
 

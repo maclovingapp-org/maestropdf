@@ -239,9 +239,30 @@ pub struct NavWordCountReport {
 
 // MARK: - Text layer cache
 
+/// A document in the caches below: its engine's serial number and its id there.
+type CachedDocument = (u64, u64);
+
 /// Text layers read lately: (document, generation key, page) → text.
-type TextCache = Vec<((u64, u64, usize), Arc<PageText>)>;
+type TextCache = Vec<((CachedDocument, u64, usize), Arc<PageText>)>;
 const TEXT_CACHE_PAGES: usize = 64;
+
+/// The document (id and generation key) whose text was read last, and its open reader.
+type TextReader = Option<(CachedDocument, u64, PageRenderer)>;
+
+fn text_reader() -> &'static Mutex<TextReader> {
+    static READER: OnceLock<Mutex<TextReader>> = OnceLock::new();
+    READER.get_or_init(|| Mutex::new(None))
+}
+
+/// `document` was closed: let go of its reader and text, which hold the whole file.
+pub(crate) fn forget_text(document: CachedDocument) {
+    let mut reader = text_reader().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if reader.as_ref().is_some_and(|(d, _, _)| *d == document) {
+        *reader = None;
+    }
+    drop(reader);
+    text_cache().lock().unwrap_or_else(std::sync::PoisonError::into_inner).retain(|(k, _)| k.0 != document);
+}
 
 fn text_cache() -> &'static Mutex<TextCache> {
     static CACHE: OnceLock<Mutex<TextCache>> = OnceLock::new();
@@ -319,7 +340,7 @@ impl Engine {
             if page >= d.info.pages.len() {
                 return Err(edit_error("That page doesn't exist."));
             }
-            (d.export_source(), (document, generation_key(d), page))
+            (d.export_source(), ((self.serial, document), generation_key(d), page))
         };
         {
             let cache = text_cache().lock().map_err(|_| BridgeError::Internal)?;
@@ -327,15 +348,29 @@ impl Engine {
                 return Ok(text.clone());
             }
         }
-        let mut renderer = PageRenderer::new(source.bytes, source.config);
-        let out = renderer.render(RenderRequest { page, kind: RequestKind::Text, scale: 1.0, ..Default::default() });
+        let request = RenderRequest { page, kind: RequestKind::Text, scale: 1.0, ..Default::default() };
+        // Reading the file (its cross-reference table and page tree) costs far more than one
+        // page's text, so Find and Copy All keep the reader of the last document they read. When
+        // another call is using it, this one reads the file for itself rather than wait.
+        let out = match text_reader().try_lock() {
+            Ok(mut reader) => {
+                if !matches!(&*reader, Some((d, g, _)) if (*d, *g) == (key.0, key.1)) {
+                    *reader = Some((key.0, key.1, PageRenderer::new(source.bytes, source.config)));
+                }
+                match reader.as_mut() {
+                    Some((_, _, renderer)) => renderer.render(request),
+                    None => return Err(BridgeError::Internal),
+                }
+            }
+            Err(_) => PageRenderer::new(source.bytes, source.config).render(request),
+        };
         let text = match (out.text, out.error) {
             (Some(text), _) => text,
             (None, Some(e)) => return Err(edit_error(e)),
             (None, None) => Arc::new(PageText::default()),
         };
         let mut cache = text_cache().lock().map_err(|_| BridgeError::Internal)?;
-        cache.retain(|(k, _)| !(k.0 == document && k.2 == page));
+        cache.retain(|(k, _)| !(k.0 == key.0 && k.2 == page));
         cache.push((key, text.clone()));
         if cache.len() > TEXT_CACHE_PAGES {
             let extra = cache.len() - TEXT_CACHE_PAGES;
@@ -877,7 +912,7 @@ impl Engine {
 
 /// A file name for saving an attachment: without control and direction characters or path
 /// separators, and never a reserved device name.
-fn attachment_file_name(name: &str) -> String {
+pub(super) fn attachment_file_name(name: &str) -> String {
     let cleaned: String = name
         .chars()
         .filter(|c| !c.is_control() && !matches!(c, '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'))

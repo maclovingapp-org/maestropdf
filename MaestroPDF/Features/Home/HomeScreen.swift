@@ -470,8 +470,8 @@ struct RecentFileMenu: View {
             .disabled(!exists)
         Divider()
         Button("Copy Path") {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(file.path, forType: .string)
+            AppModel.pasteboard.clearContents()
+            AppModel.pasteboard.setString(file.path, forType: .string)
         }
         Button("Remove from Recent") { model.removeRecent(file) }
     }

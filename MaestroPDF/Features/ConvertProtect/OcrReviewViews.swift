@@ -38,7 +38,7 @@ final class OcrReviewModel {
 
     /// The per-language user dictionaries (upstream keeps them beside Recovery).
     static var dictionaryFolder: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        let base = AppModel.applicationSupport
         return base.appendingPathComponent("Maestro PDF/Dictionary", isDirectory: true)
     }
 

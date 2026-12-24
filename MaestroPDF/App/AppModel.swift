@@ -68,6 +68,19 @@ final class AppModel {
         return suite
     }()
 
+    /// Application Support, or a throwaway folder in unit tests, so they never touch the real
+    /// recovery files, dictionaries or digital IDs.
+    nonisolated static let applicationSupport: URL = {
+        let files = FileManager.default
+        if isTesting {
+            return files.temporaryDirectory.appendingPathComponent("maestro-tests-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
+        }
+        return files.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? files.temporaryDirectory
+    }()
+
+    /// The clipboard; unit tests use one of their own.
+    static let pasteboard: NSPasteboard = isTesting ? NSPasteboard(name: NSPasteboard.Name("com.macloving.maestropdf.tests")) : .general
+
     /// What every window shares (engine, preferences, recent lists); see `Docs/MULTI-WINDOW.md`.
     @ObservationIgnored let library: AppLibrary
     /// The one engine every window's documents live in (`library.engine`).

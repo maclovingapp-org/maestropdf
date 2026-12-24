@@ -836,7 +836,9 @@ pub(crate) fn run_edit(doc: &mut pdfcraft_cos::Document, edit: &Edit, cx: &mut E
         }
         Edit::ApplyRedactions { pages } => {
             cx.note_redaction_marks(doc, |page| pages.as_ref().is_none_or(|p| p.contains(&page)));
+            let removed = pdfcraft_redact::repeats::removed_text(doc, pages.as_deref());
             cx.redaction_overlays.extend(pdfcraft_redact::apply(doc, pages.as_deref())?.overlays);
+            pdfcraft_redact::repeats::clear(doc, &removed)?;
         }
         Edit::RedactAsImage { pages, name, bytes } => redact_as_image(doc, pages, name, bytes, cx)?,
         Edit::ClearRedactions => {
@@ -995,6 +997,7 @@ fn redact_as_image(doc: &mut pdfcraft_cos::Document, pages: &[usize], name: &str
     if marks.is_empty() {
         return Err(pdfcraft_redact::RedactError::NothingToApply.into());
     }
+    let removed = pdfcraft_redact::repeats::removed_text(doc, None);
     pdfcraft_redact::clear_marks(doc, Some(&targets))?;
     // What remains on the pages is drawn into the pictures; nothing of it may stay behind.
     pdfcraft_edit::flatten(doc, &targets, true, true)?;
@@ -1021,6 +1024,7 @@ fn redact_as_image(doc: &mut pdfcraft_cos::Document, pages: &[usize], name: &str
     // leaves the pictured pages out: their marks moved onto the pictures.
     cx.note_redaction_marks(doc, |page| !pages.contains(&page));
     cx.redaction_overlays.extend(pdfcraft_redact::apply(doc, None)?.overlays);
+    pdfcraft_redact::repeats::clear(doc, &removed)?;
     Ok(())
 }
 

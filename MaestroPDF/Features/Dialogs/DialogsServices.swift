@@ -84,6 +84,7 @@ final class DialogsServices {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
+        timer?.tolerance = 0.2  // lets macOS group the wake-ups
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.shutdown() }
         }
@@ -213,18 +214,30 @@ final class DialogsServices {
             guard let url = tab.url, let now = Self.stamp(url) else { continue }
             guard let before = stamps[tab.id] else { stamps[tab.id] = now; continue }
             guard now != before else { continue }
+            // Compared off the main thread (it reads the whole file). A change during a comparison
+            // is looked at once that one is done, as the stamp then still differs.
+            guard comparing.insert(tab.id).inserted else { continue }
             stamps[tab.id] = now
-            // Our own saves write what the engine already has.
-            guard (try? model.engine.diskDiffers(document: tab.id)) == true else { continue }
-            if tab.isDirty {
-                diskChanged.insert(tab.id)
-                dismissedDisk.remove(tab.id)
-                noticeVersion += 1
-            } else {
-                reload(tab)
+            let engine = model.engine
+            let id = tab.id
+            Task {
+                let differs = await Task.detached(priority: .userInitiated) { (try? engine.diskDiffers(document: id)) == true }.value
+                comparing.remove(id)
+                // Our own saves write what the engine already has.
+                guard differs, known.contains(id) else { return }
+                if tab.isDirty {
+                    diskChanged.insert(id)
+                    dismissedDisk.remove(id)
+                    noticeVersion += 1
+                } else {
+                    reload(tab)
+                }
             }
         }
     }
+
+    /// Documents whose file is being compared with what the engine has.
+    private var comparing: Set<UInt64> = []
 
     /// Bumped when a notice this area shows appears or goes, so the notice area redraws.
     var noticeVersion = 0 { didSet { NoticeObserver.shared.version = noticeVersion } }
@@ -253,9 +266,21 @@ final class DialogsServices {
 
     // MARK: Recovery
 
+    /// An autosave is still writing.
+    private var autosaving = false
+
     private func autosave(_ model: AppModel) {
-        guard let snapshots = try? model.engine.autosaveSnapshots() else { return }
-        for snapshot in snapshots { recovery.write(snapshot) }
+        guard !autosaving else { return }
+        autosaving = true
+        let engine = model.engine
+        Task {
+            defer { autosaving = false }
+            let snapshots = await Task.detached(priority: .utility) { (try? engine.autosaveSnapshots()) ?? [] }.value
+            for snapshot in snapshots where await !recovery.write(snapshot) {
+                // A full disk, say: the engine offers the snapshot again at the next autosave.
+                try? engine.autosaveFailed(document: snapshot.document)
+            }
+        }
     }
 
     /// Password-protected recovery files waiting for their password, first in front.
@@ -292,7 +317,7 @@ final class DialogsServices {
             let tab = DocumentTab(summary: summary, url: entry.meta.path.map { URL(fileURLWithPath: $0) }, engine: model.engine)
             model.tabs.append(tab)
             model.activate(tab.id)
-            recovery.discard(entry)
+            recovery.adopt(entry, as: summary.id)
             return .opened
         } catch BridgeError.PasswordRequired {
             return .needsPassword

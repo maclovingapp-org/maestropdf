@@ -7,7 +7,7 @@ import Foundation
 /// is no longer running are the ones a crash left behind.
 @MainActor
 final class RecoveryStore {
-    struct Meta: Codable, Equatable {
+    struct Meta: Codable, Equatable, Sendable {
         var key: String
         var name: String
         var path: String?
@@ -27,7 +27,7 @@ final class RecoveryStore {
     private var own: [UInt64: String] = [:]
 
     init(directory: URL? = nil) {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        let base = AppModel.applicationSupport
         self.directory = directory ?? base.appendingPathComponent("Maestro PDF/Recovery", isDirectory: true)
     }
 
@@ -63,17 +63,41 @@ final class RecoveryStore {
     private func pdfURL(_ key: String) -> URL { directory.appendingPathComponent("\(key).pdf") }
     private func jsonURL(_ key: String) -> URL { directory.appendingPathComponent("\(key).json") }
 
-    func write(_ snapshot: RecoverySnapshotInfo) {
+    /// Write a snapshot away from the main thread (it is the size of the document). False when it
+    /// couldn't be written, so the caller can ask for it again.
+    @discardableResult
+    func write(_ snapshot: RecoverySnapshotInfo) async -> Bool {
         claim()
-        let key = own[snapshot.document] ?? "\(pid)-\(snapshot.document)-\(UUID().uuidString.prefix(8))"
-        own[snapshot.document] = key
+        let document = snapshot.document
+        let key = own[document] ?? "\(pid)-\(document)-\(UUID().uuidString.prefix(8))"
+        own[document] = key
         let meta = Meta(key: key, name: snapshot.name, path: snapshot.path, savedAt: Date(), encrypted: snapshot.encrypted, instance: pid)
-        do {
-            try snapshot.bytes.write(to: pdfURL(key), options: .atomic)
-            try JSONEncoder.recovery.encode(meta).write(to: jsonURL(key), options: .atomic)
-        } catch {
-            // A recovery file that can't be written is skipped; the next autosave tries again.
+        let (pdf, json) = (pdfURL(key), jsonURL(key))
+        let written = await Task.detached(priority: .utility) { () -> Bool in
+            do {
+                try snapshot.bytes.write(to: pdf, options: .atomic)
+                try JSONEncoder.recovery.encode(meta).write(to: json, options: .atomic)
+                return true
+            } catch {
+                return false
+            }
+        }.value
+        // Saved or closed meanwhile: there is nothing left to recover.
+        if own[document] != key {
+            try? FileManager.default.removeItem(at: pdf)
+            try? FileManager.default.removeItem(at: json)
         }
+        return written
+    }
+
+    /// `entry` was recovered into `document`, which still has to be saved: its files stay, now as
+    /// this instance's, until the document is saved or closed.
+    func adopt(_ entry: Entry, as document: UInt64) {
+        claim()
+        var meta = entry.meta
+        meta.instance = pid
+        own[document] = meta.key
+        try? JSONEncoder.recovery.encode(meta).write(to: jsonURL(meta.key), options: .atomic)
     }
 
     func bytes(of entry: Entry) -> Data? { try? Data(contentsOf: pdfURL(entry.meta.key)) }

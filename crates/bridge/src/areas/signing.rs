@@ -554,19 +554,6 @@ fn save_new_id_file(dir: &Path, stem: &str, p12: &[u8]) -> std::io::Result<PathB
     Err(std::io::Error::new(ErrorKind::AlreadyExists, "no free file name for the digital ID"))
 }
 
-/// Write `bytes` to `path` through a temporary file in the same folder, then rename it over.
-fn write_atomically(path: &str, bytes: &[u8]) -> std::io::Result<()> {
-    let target = Path::new(path);
-    let dir = target.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| Path::new("."));
-    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "signed.pdf".into());
-    let temp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
-    let result = std::fs::File::create(&temp).and_then(|mut f| f.write_all(bytes).and_then(|()| f.sync_all())).and_then(|()| std::fs::rename(&temp, target));
-    if result.is_err() {
-        let _ = std::fs::remove_file(&temp);
-    }
-    result
-}
-
 impl Engine {
     /// A page's info and a view-space point turned into user space.
     fn page_point(&self, document: u64, page: u32, x: f64, y: f64) -> Result<(PageInfo, [f64; 2]), BridgeError> {
@@ -912,7 +899,7 @@ impl Engine {
         };
         let mut session = self.lock()?;
         let signed = session.sign(doc(document), &id, opts)?;
-        write_atomically(&out_path, signed.as_slice()).map_err(|e| io_error(format!("Could not save: {e}")))?;
+        crate::document::replace_file(out_path.as_ref(), signed.as_slice()).map_err(|e| io_error(format!("Could not save: {e}")))?;
         session.mark_signed(doc(document), signed, Some(out_path))?;
         drop(session);
         self.summary_of(document)

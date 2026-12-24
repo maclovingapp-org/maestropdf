@@ -162,6 +162,7 @@ pub fn shortcut_text(file: ShortcutFile) -> Result<String, BridgeError> {
             out.push(text);
         }
     }
+    engine.close(summary.id)?;
     Ok(out.join("\n\n"))
 }
 

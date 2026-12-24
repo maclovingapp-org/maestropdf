@@ -182,7 +182,7 @@ enum EditContent {
     @discardableResult
     static func pasteImage(_ m: AppModel, tab: DocumentTab, page: Int) -> Bool {
         guard tab.summary.pages.indices.contains(page),
-              let image = NSPasteboard.general.readObjects(forClasses: [NSImage.self], options: nil)?.first as? NSImage,
+              let image = AppModel.pasteboard.readObjects(forClasses: [NSImage.self], options: nil)?.first as? NSImage,
               let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) else { return false }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Pasted image \(UUID().uuidString).png")
         do { try png.write(to: url) } catch { m.errorMessage = error.localizedDescription; return true }
@@ -304,8 +304,8 @@ enum EditContent {
             }
             let image = NSImage(size: NSSize(width: w, height: h))
             image.addRepresentation(rep)
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.writeObjects([image])
+            AppModel.pasteboard.clearContents()
+            AppModel.pasteboard.writeObjects([image])
             return true
         } catch {
             m.errorMessage = error.localizedDescription
